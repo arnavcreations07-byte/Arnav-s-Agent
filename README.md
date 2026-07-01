@@ -1,28 +1,28 @@
-# NVIDIA Chat Proxy
+# Arnav's Agent — All-in-One Setup
 
-Tiny local server that keeps your NVIDIA API key out of the browser and fixes the
-CORS "Failed to fetch" error you were hitting when calling NVIDIA's API directly
-from the page.
+This folder contains everything: the chat page (`arnav_agent.html`) and a small
+server (`server.js`) that both hosts that page AND proxies chat requests to
+NVIDIA — keeping your API key out of the browser entirely and avoiding the
+`file://` CORS issues you'd get from double-clicking the HTML file directly.
 
 ## Setup (one-time)
 
-1. Make sure you have Node.js installed (v18+): https://nodejs.org
-2. In this `proxy` folder, install dependencies:
+1. Install Node.js if you don't have it: https://nodejs.org (v18+)
+2. Open a terminal in this `proxy` folder and run:
    ```
    npm install
    ```
-3. Copy `.env.example` to `.env` and paste in your real NVIDIA key:
+3. Copy `.env.example` to `.env`:
    ```
    cp .env.example .env
    ```
-   Then edit `.env` so it looks like:
+4. Open `.env` and paste in a **freshly generated** NVIDIA key from
+   build.nvidia.com:
    ```
    NVIDIA_API_KEY=nvapi-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
    PORT=3000
    ```
-
-   ⚠️ Use a **freshly generated** key from build.nvidia.com — rotate/delete any key
-   that was ever pasted into a chat or committed to a public repo.
+   ⚠️ Use a new key — rotate/delete any key that was ever pasted into a chat.
 
 ## Run
 
@@ -32,24 +32,33 @@ npm start
 
 You should see:
 ```
-Proxy server running at http://localhost:3000
+Server running — open this in your browser: http://localhost:3000/arnav_agent.html
 ```
-
-Leave this running in a terminal.
 
 ## Use it
 
-Open `index_ai_ultimate_gallery.html` in your browser (just double-click it, or
-serve it with any static file server). The page is already configured to call
-`http://localhost:3000/api/chat`, which forwards to NVIDIA and streams the
-response back — your API key never appears in the browser or page source.
+Open that exact URL — **http://localhost:3000/arnav_agent.html** — in your
+browser. Do NOT double-click the HTML file directly; it needs to be loaded
+through this server so the chat requests work.
+
+Leave the terminal running while you use the page. To stop the server, press
+Ctrl+C in that terminal.
+
+## Troubleshooting
+
+- **"Missing NVIDIA_API_KEY" on startup** → you haven't created `.env` yet, or
+  it's empty. Redo step 3–4.
+- **Chat says "Connection error"** → check the terminal running `npm start`
+  for an error message printed there; it usually explains exactly what NVIDIA
+  rejected (bad key, rate limit, etc).
+- **Page looks unstyled or broken** → make sure you're loading it via
+  `http://localhost:3000/arnav_agent.html`, not via a `file://` path.
 
 ## Notes
 
-- `.env` is your local secret file — never commit it or share it. Add it to
-  `.gitignore` if you put this in version control.
-- This proxy is for local development. If you want to deploy this publicly
-  (e.g. so others can use the chat over the internet), it needs to run on a
-  real server (Render, Railway, Fly.io, a VPS, etc.) rather than your laptop,
-  and you should add basic rate limiting so no one can rack up API usage on
-  your key.
+- `.env` is your local secret — never share it or commit it to version control.
+- This setup is for local use. To let other people use the chat over the
+  internet, this server needs to run somewhere public (Render, Railway,
+  Fly.io, a VPS, etc.), and you should add rate limiting so no one can run up
+  API costs on your key.
+
